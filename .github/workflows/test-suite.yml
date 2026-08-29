@@ -1,0 +1,88 @@
+name: QA Test Suite (Cypress + Postman)
+
+# Runs after every push/PR to main, once a day at midnight UTC, and manually
+# on demand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 0 * * *" # every day at 00:00 UTC
+  workflow_dispatch:
+
+jobs:
+  cypress:
+    name: Run Cypress tests (saucedemo + fakestoreapi)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # This action installs dependencies, caches the Cypress binary, and
+      # runs `cypress run` for us — same as `npm test` locally, just wired
+      # up for CI.
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          install-command: npm ci
+          browser: electron
+
+      - name: Upload screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  newman:
+    name: Run Postman collection with Newman
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Runs every request once. Newman exits with a non-zero code if any
+      # assertion fails, which fails this step (and the job) automatically —
+      # no extra "did it pass" logic needed.
+      - name: Run full Postman collection
+        run: |
+          npx newman run api/postman/fakestoreapi.postman_collection.json \
+            -e api/postman/fakestoreapi.postman_environment.json \
+            --reporters cli,junit \
+            --reporter-junit-export newman-reports/full-collection.xml
+
+      # Runs just the login request, once per row of login-ddt-data.json.
+      # Kept as its own step so a data-driven login failure is easy to spot
+      # separately from a regular request failure.
+      - name: Run login data-driven tests
+        run: |
+          npx newman run api/postman/fakestoreapi.postman_collection.json \
+            -e api/postman/fakestoreapi.postman_environment.json \
+            -d api/postman/data/login-ddt-data.json \
+            --folder "Login - Data Driven Tests" \
+            --reporters cli,junit \
+            --reporter-junit-export newman-reports/login-ddt.xml
+
+      # Uploaded even when a step above fails, so you can download and inspect
+      # the JUnit XML for the exact assertion that broke.
+      - name: Upload Newman reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-reports
+          path: newman-reports/
+          retention-days: 14
