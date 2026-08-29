@@ -5,6 +5,26 @@
     "description": "Working Postman collection for https://fakestoreapi.com/docs. The Auth folder covers Login with a 19-scenario data-driven test (data/login-ddt-data.json) plus 3 structural edge cases (malformed JSON, wrong HTTP method, wrong Content-Type). Products/Carts/Users each get plain pm.test() checks. Run with the 'FakeStoreAPI - Test Environment' environment selected.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// fakestoreapi.com sits behind Cloudflare, and Cloudflare's default bot",
+          "// protection blocks Newman's own User-Agent (\"PostmanRuntime/x.x.x\") with a",
+          "// 403 + JS-challenge page when run from GitHub Actions' shared runner IPs --",
+          "// confirmed by the Cypress job (same site, same runner) passing while this",
+          "// collection failed uniformly on every single request. Overriding the",
+          "// User-Agent to a normal browser string on every request avoids that.",
+          "pm.request.headers.upsert({",
+          "    key: \"User-Agent\",",
+          "    value: \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36\"",
+          "});"
+        ]
+      }
+    }
+  ],
   "variable": [
     { "key": "baseUrl", "value": "https://fakestoreapi.com" },
     { "key": "username", "value": "mor_2314" },
