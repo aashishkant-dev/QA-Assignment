@@ -51,6 +51,25 @@ npm run test:postman               # whole collection once (22 requests, 41 chec
 npm run test:postman-login-ddt     # 19-row login data-driven test (57 checks)
 ```
 
+## A note on running this from GitHub Actions
+
+Locally, this always works — every number above (41 checks, 57 checks) is from a real run
+against the live API. From **GitHub-hosted CI runners specifically**, fakestoreapi.com's
+Cloudflare bot protection blocks Newman's requests with an instant edge-level `403`
+("Just a moment..." challenge page), including the very first request of a run — so it's
+not caused by anything in this collection, and normal fixes (a real browser User-Agent,
+spacing requests out) didn't change it, since it never even reached the origin API to begin
+with. The same API, hit from the same runner in the same CI run via Cypress's `cy.request`
+instead of Newman, passes clean — so this is specific to Cloudflare fingerprinting Newman's
+own HTTP client, not the runner's IP or this collection's content.
+
+Because of that, `.github/workflows/test-suite.yml` only runs the `newman` job manually
+(Actions tab → **Run workflow**), not automatically on push/PR/schedule — it would fail
+every single automatic run through no fault of the tests themselves. Cypress covers the
+same API automatically in CI instead. Run this collection locally (or from a self-hosted
+runner, which wouldn't share GitHub-hosted runners' IP/fingerprint profile) for the full
+Postman/DDT results.
+
 ## How the DDT request builds 19 different bodies
 
 Some rows need a real number or array, not a string, and some need a field *missing*

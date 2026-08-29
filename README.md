@@ -38,6 +38,13 @@ Everything was actually run against the live sites — not just written and assu
 
 ## CI/CD
 
-Push this to GitHub and `.github/workflows/test-suite.yml` runs everything automatically:
-Cypress and Postman/Newman, in parallel. Triggers on every push/PR to `main`, once a day at
-midnight UTC, and manually from the Actions tab. No secrets needed.
+`.github/workflows/test-suite.yml`:
+
+- **Cypress** runs automatically — every push/PR to `main`, once a day at midnight UTC, and
+  manually from the Actions tab.
+- **Postman/Newman** runs **manually only** (Actions tab → Run workflow). From GitHub-hosted
+  runners specifically, fakestoreapi.com's Cloudflare protection blocks Newman's requests
+  outright (confirmed not to be this project's fault — see `api/postman/README.md`). It
+  works reliably locally, which is where the numbers quoted above come from.
+
+No secrets needed either way.
