@@ -34,7 +34,6 @@ npm run test:postman              # Postman collection via Newman
 npm run test:postman-login-ddt    # just the 19-scenario login data-driven test
 ```
 
-Everything was actually run against the live sites — not just written and assumed to work.
 
 ## CI/CD
 
