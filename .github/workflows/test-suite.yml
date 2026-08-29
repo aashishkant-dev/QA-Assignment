@@ -58,10 +58,20 @@ jobs:
       # Runs every request once. Newman exits with a non-zero code if any
       # assertion fails, which fails this step (and the job) automatically —
       # no extra "did it pass" logic needed.
+      #
+      # --delay-request: fakestoreapi.com sits behind Cloudflare, whose bot
+      # protection blocked every request with an instant edge-level 403 the
+      # first time this ran in CI — the giveaway was ~25ms "response" times,
+      # too fast to have reached the real origin, across all 22 requests
+      # fired back-to-back in under 1.5s with zero gaps. The Cypress job (same
+      # runner, same site) passed clean in the same run, because its requests
+      # are naturally spaced out by real browser/UI steps in between. This
+      # delay makes Newman's request cadence look similarly non-bursty.
       - name: Run full Postman collection
         run: |
           npx newman run api/postman/fakestoreapi.postman_collection.json \
             -e api/postman/fakestoreapi.postman_environment.json \
+            --delay-request 400 \
             --reporters cli,junit \
             --reporter-junit-export newman-reports/full-collection.xml
 
@@ -74,6 +84,7 @@ jobs:
             -e api/postman/fakestoreapi.postman_environment.json \
             -d api/postman/data/login-ddt-data.json \
             --folder "Login - Data Driven Tests" \
+            --delay-request 400 \
             --reporters cli,junit \
             --reporter-junit-export newman-reports/login-ddt.xml
 

@@ -9,8 +9,8 @@
     "test:ui": "cypress run --spec \"automation/e2e/**/*.cy.ts\"",
     "test:api": "cypress run --spec \"api/cypress/e2e/**/*.cy.ts\"",
     "test:login-ddt": "cypress run --spec \"api/cypress/e2e/auth-login-ddt.cy.ts\"",
-    "test:postman": "newman run api/postman/fakestoreapi.postman_collection.json -e api/postman/fakestoreapi.postman_environment.json",
-    "test:postman-login-ddt": "newman run api/postman/fakestoreapi.postman_collection.json -e api/postman/fakestoreapi.postman_environment.json -d api/postman/data/login-ddt-data.json --folder \"Login - Data Driven Tests\""
+    "test:postman": "newman run api/postman/fakestoreapi.postman_collection.json -e api/postman/fakestoreapi.postman_environment.json --delay-request 400",
+    "test:postman-login-ddt": "newman run api/postman/fakestoreapi.postman_collection.json -e api/postman/fakestoreapi.postman_environment.json -d api/postman/data/login-ddt-data.json --folder \"Login - Data Driven Tests\" --delay-request 400"
   },
   "keywords": [],
   "author": "",
